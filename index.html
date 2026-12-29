@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081625">
+  <meta name="description" content="مخطط وزن واتزان للطائرات. حساب الوزن والعزم ومركز الثقل، وتخطيط الإقلاع والهبوط بدون اتصال.">
+  <title>ميزان الطيران | Flight Balance</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar no-print">
+      <a class="brand" href="#top" aria-label="ميزان الطيران الرئيسية">
+        <span class="brand-mark"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 4 24.2 18.2 38 21l-13.8 2.8L21 38l-3.2-14.2L4 21l13.8-2.8L21 4Z"/><path d="M21 15v12M15 21h12"/></svg></span>
+        <span><strong>ميزان الطيران</strong><small>FLIGHT BALANCE</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="التنقل الرئيسي">
+        <a class="active" href="#planner"><span class="nav-icon">◈</span> مخطط الرحلة</a>
+        <a href="#profile"><span class="nav-icon">▤</span> بيانات الطائرة</a>
+        <a href="#reference"><span class="nav-icon">◎</span> مرجع C172S</a>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="sidebar-bottom">
+        <div class="offline-state"><span class="status-dot"></span><span><b>جاهز للعمل دون اتصال</b><small>تُحفظ بياناتك على هذا الجهاز</small></span></div>
+        <div class="creator-tag">DESIGNED BY <b>AHMED HAZEM</b></div>
+      </div>
+    </aside>
+
+    <main id="top" class="main-content">
+      <header class="topbar no-print">
+        <div class="breadcrumbs"><span>FLIGHT TOOLS</span><i>/</i><b>WEIGHT &amp; BALANCE</b></div>
+        <div class="top-actions"><span class="live-pill"><span></span> محلي</span><button id="themeToggle" class="icon-button" aria-label="تغيير المظهر" title="تغيير المظهر">◐</button><button id="installButton" class="install-button" hidden>تثبيت التطبيق <span>↓</span></button></div>
+      </header>
+
+      <div class="content-wrap">
+        <div class="print-only-header"><div><span class="section-kicker">FLIGHT BALANCE / LOAD SHEET</span><h2>ورقة تحميل الطائرة</h2></div><div><b id="printAircraft">Cessna 172S</b><span id="printDate"></span><small id="printCategory">NORMAL CATEGORY</small></div></div>
+        <section class="hero" id="planner">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-mark">✦</span> تخطيط الوزن والاتزان <span class="eyebrow-en">WEIGHT &amp; BALANCE</span></div>
+            <h1>اعرف اتزان طائرتك،<br><em>قبل ما تطير.</em></h1>
+            <p>خطّط الحمولة والوقود. راجع مركز الثقل عند الإقلاع والهبوط، وشوف تأثير كل تعديل بوضوح.</p>
+            <div class="hero-meta"><span class="aircraft-chip"><span class="chip-dot"></span><b id="heroAircraft">Cessna 172S</b></span><span class="hero-divider"></span><span class="reference-badge">REFERENCE PROFILE</span><button class="hero-edit-link" onclick="document.getElementById('profile').scrollIntoView({behavior:'smooth'})">تعديل البيانات <span>↗</span></button></div>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="plane-cross"><span></span></div><div class="hero-coordinate">CG / DATUM<br>00° 00′ 00″</div><div class="hero-altitude">W&amp;B SYSTEM <span>01</span></div></div>
+        </section>
+
+        <section class="safety-note" role="note"><span class="safety-icon">!</span><div><strong>بيانات مرجعية للتدريب فقط</strong><p>ملف C172S هنا من POH قديم، وليس بيانات طائرة بعينها. استبدل Empty Weight وArm ببيانات الطائرة الحالية، وراجع POH/AFM والـ placards المعتمدة قبل أي رحلة. التطبيق لا يصرّح بالطيران.</p></div><button class="note-close no-print" id="dismissNotice" aria-label="إغلاق التنبيه">×</button></section>
+
+        <section class="metrics-grid" aria-label="ملخص وزن واتزان">
+          <article class="metric-card"><div class="metric-top"><span>وزن الإقلاع</span><span class="metric-icon blue">↗</span></div><div class="metric-value"><strong id="takeoffWeight">—</strong><span>lb</span></div><div class="metric-foot"><span id="takeoffWeightStatus" class="status-text">بانتظار البيانات</span><span id="takeoffKg" class="metric-secondary">— kg</span></div><div class="metric-line"><span id="takeoffWeightBar"></span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>مركز الثقل · إقلاع</span><span class="metric-icon mint">◎</span></div><div class="metric-value"><strong id="takeoffCg">—</strong><span>in</span></div><div class="metric-foot"><span id="takeoffMac" class="status-text">— % MAC</span><span id="takeoffCgStatus" class="metric-secondary">—</span></div><div class="metric-scale"><span>35</span><span class="scale-track"><i id="takeoffCgMarker"></i></span><span>47.3</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>وزن الهبوط</span><span class="metric-icon amber">↘</span></div><div class="metric-value"><strong id="landingWeight">—</strong><span>lb</span></div><div class="metric-foot"><span id="landingWeightStatus" class="status-text">بانتظار البيانات</span><span id="landingKg" class="metric-secondary">— kg</span></div><div class="metric-line"><span id="landingWeightBar"></span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>مركز الثقل · هبوط</span><span class="metric-icon violet">⌖</span></div><div class="metric-value"><strong id="landingCg">—</strong><span>in</span></div><div class="metric-foot"><span id="landingMac" class="status-text">— % MAC</span><span id="landingCgStatus" class="metric-secondary">—</span></div><div class="metric-scale"><span>35</span><span class="scale-track"><i id="landingCgMarker"></i></span><span>47.3</span></div></article>
+        </section>
+
+        <div class="section-heading"><div><span class="section-kicker">LOAD PLAN / 01</span><h2>توزيع الحمولة</h2><p>عدّل الوزن أو الذراع Arm لكل محطة. التغييرات تُحسب فورًا.</p></div><div class="unit-label">WEIGHT <b>LB</b><span>·</span> ARM <b>IN</b></div></div>
+
+        <section class="work-grid">
+          <article class="panel load-panel">
+            <div class="panel-heading"><div class="panel-title"><span class="panel-symbol">⌁</span><div><h3>الوزن الأساسي والحمولة</h3><span>EMPTY WEIGHT + PAYLOAD</span></div></div><button class="text-button no-print" id="resetLoads">استعادة مثال POH ↺</button></div>
+            <div class="empty-weight-box">
+              <div class="empty-heading"><span class="empty-icon">✧</span><div><strong>Empty Weight · الوزن الفارغ</strong><small>طائرة المثال في POH Rev 5 · بدّل القيم من تقرير طائرتك</small></div><span class="sample-tag">SAMPLE AIRPLANE</span></div>
+              <div class="field-row empty-fields"><label><span>الوزن الأساسي <b>LB</b></span><input id="emptyWeight" type="number" inputmode="decimal" min="0" step="0.1" aria-label="وزن الطائرة الفارغ بالجنيه"></label><label><span>Arm من Datum <b>IN</b></span><input id="emptyArm" type="number" inputmode="decimal" step="0.01" aria-label="ذراع الوزن الفارغ بالبوصة"></label><div class="computed-moment"><small>MOMENT</small><b id="emptyMoment">—</b><span>lb-in</span></div></div>
+            </div>
+            <div class="loads-header"><span>المحطة / STATION</span><span>الوزن / LB</span><span>ARM / IN</span><span>MOMENT / LB-IN</span></div>
+            <div id="loadRows" class="load-rows"></div>
+            <div class="panel-bottom no-print"><button class="add-load-button" id="addLoad">＋ إضافة محطة حمولة</button><span class="save-hint"><span class="save-check">✓</span> حفظ تلقائي على الجهاز</span></div>
+            <div class="totals-strip"><span>مجموع الـ Payload</span><strong id="payloadTotal">— <small>lb</small></strong><span class="totals-divider"></span><span>الوزن الإجمالي قبل الحرق</span><strong id="rampWeight">— <small>lb</small></strong></div>
+          </article>
+
+          <aside class="panel trip-panel">
+            <div class="panel-heading"><div class="panel-title"><span class="panel-symbol fuel-symbol">⌁</span><div><h3>الوقود والرحلة</h3><span>FUEL &amp; FLIGHT PHASES</span></div></div></div>
+            <div class="trip-body">
+              <label class="control-label" for="taxiBurn">حرق التشغيل والتاكسي <span>START / TAXI</span></label>
+              <div class="input-with-unit"><input id="taxiBurn" type="number" inputmode="decimal" min="0" step="0.1"><span>lb</span></div>
+              <p class="field-help">يُطرح من Fuel عند حساب وزن الإقلاع.</p>
+              <div class="soft-divider"></div>
+              <label class="control-label" for="tripBurn">حرق الوقود حتى الهبوط <span>TRIP BURN</span></label>
+              <div class="input-with-unit"><input id="tripBurn" type="number" inputmode="decimal" min="0" step="0.1"><span>lb</span></div>
+              <p class="field-help">كمية تقديرية بالوزن، تُطرح بعد الإقلاع لحساب الهبوط.</p>
+              <div class="fuel-readout"><span class="fuel-wave">≈</span><div><small>FUEL AT TAKEOFF</small><b id="fuelAtTakeoff">— lb</b></div><span class="fuel-liters" id="fuelAtTakeoffGal">— gal</span></div>
+              <div class="trip-result"><div><span>ARM الوقود</span><b id="fuelArmReadout">48.0 in</b></div><div><span>Burn مرجعي</span><b>6.0 lb / gal</b></div></div>
+              <div class="fuel-warning" id="fuelWarning" hidden></div>
+            </div>
+          </aside>
+        </section>
+
+        <div class="section-heading chart-heading"><div><span class="section-kicker">CG ENVELOPE / 02</span><h2>مخطط مركز الثقل</h2><p>النقطة الملوّنة تمثل حالة الإقلاع والهبوط على غلاف الفئة المختارة.</p></div><label class="category-select">CATEGORY<select id="category"><option value="normal">Normal</option><option value="utility">Utility</option></select></label></div>
+        <section class="chart-grid">
+          <article class="panel chart-panel"><div class="chart-legend"><span><i class="legend-safe"></i> نطاق مسموح</span><span><i class="legend-takeoff"></i> Takeoff</span><span><i class="legend-landing"></i> Landing</span><span class="chart-mode">WEIGHT / CG ENVELOPE</span></div><div class="chart-holder"><svg id="envelopeChart" viewBox="0 0 720 370" role="img" aria-label="مخطط وزن ومركز ثقل لطائرة Cessna 172S"></svg></div><div class="chart-foot"><span><b>CG ARM</b> · inches aft of datum</span><span><b>WEIGHT</b> · pounds</span></div></article>
+          <aside class="panel envelope-panel"><div class="envelope-head"><div><span class="section-kicker">LIMIT CHECK</span><h3>حدود الفئة</h3></div><span class="envelope-icon">◇</span></div><div id="limitRows" class="limit-rows"></div><div class="envelope-foot"><span class="mini-info">i</span><p>الخط الأمامي يتدرج مع الوزن حسب غلاف CG المرجعي. تحقّق من بيانات نسختك/serial.</p></div></aside>
+        </section>
+
+        <section class="suggestions-panel" id="suggestionsSection"><div class="suggestions-icon">✦</div><div class="suggestions-copy"><span class="section-kicker">LOAD ADVISOR / 03</span><h3 id="suggestionTitle">تحليل الحمولة</h3><p id="suggestionText">أدخل الحمولة والوقود علشان تظهر مراجعة Takeoff وLanding.</p></div><div id="suggestionActions" class="suggestion-actions"></div></section>
+
+        <section class="panel profile-panel" id="profile"><div class="panel-heading"><div class="panel-title"><span class="panel-symbol profile-symbol">✣</span><div><h3>بيانات الطائرة والغلاف</h3><span>AIRCRAFT PROFILE / EDITABLE</span></div></div><span class="editable-chip"><span></span> قابل للتعديل</span></div><div class="profile-intro"><b id="profileName">Cessna 172S · POH Rev 5 (2004)</b><span>هذه نقطة بداية تعليمية. حدّث profile حسب AFM/POH الحالي والـ W&amp;B report للطائرة.</span></div>
+          <div class="profile-fields"><label class="profile-field profile-name-field"><span>اسم الملف</span><input id="aircraftName" type="text" maxlength="60"></label><label class="profile-field"><span>Max Ramp Weight <b>LB</b></span><input id="maxRamp" type="number" step="1"></label><label class="profile-field"><span>Max Takeoff <b>LB</b></span><input id="maxTakeoff" type="number" step="1"></label><label class="profile-field"><span>Max Landing <b>LB</b></span><input id="maxLanding" type="number" step="1"></label><label class="profile-field"><span>Forward CG @ base <b>IN</b></span><input id="forwardCg" type="number" step="0.1"></label><label class="profile-field"><span>Base Weight for Fwd CG <b>LB</b></span><input id="forwardCgWeight" type="number" step="1"></label><label class="profile-field"><span>Forward CG @ max <b>IN</b></span><input id="forwardCgAtMax" type="number" step="0.1"></label><label class="profile-field"><span>Aft CG limit <b>IN</b></span><input id="aftCg" type="number" step="0.1"></label><label class="profile-field"><span>Fuel arm <b>IN</b></span><input id="fuelArm" type="number" step="0.1"></label><label class="profile-field"><span>Avgas reference <b>LB/GAL</b></span><input id="fuelDensity" type="number" step="0.01"></label><label class="profile-field"><span>Usable fuel capacity <b>GAL</b></span><input id="fuelCapacity" type="number" step="0.1"></label><label class="profile-field"><span>LEMAC <b>IN</b></span><input id="lemac" type="number" step="0.01"></label><label class="profile-field"><span>MAC <b>IN</b></span><input id="mac" type="number" step="0.01"></label><label class="profile-field"><span>Utility Max Ramp <b>LB</b></span><input id="utilityMaxRamp" type="number" step="1"></label><label class="profile-field"><span>Utility Max Takeoff <b>LB</b></span><input id="utilityMaxTakeoff" type="number" step="1"></label><label class="profile-field"><span>Utility Max Landing <b>LB</b></span><input id="utilityMaxLanding" type="number" step="1"></label><label class="profile-field"><span>Utility Forward CG @ base <b>IN</b></span><input id="utilityForwardCg" type="number" step="0.1"></label><label class="profile-field"><span>Utility Base Weight for Fwd CG <b>LB</b></span><input id="utilityForwardCgWeight" type="number" step="1"></label><label class="profile-field"><span>Utility Forward CG @ max <b>IN</b></span><input id="utilityForwardCgAtMax" type="number" step="0.1"></label><label class="profile-field"><span>Utility Aft CG <b>IN</b></span><input id="utilityAftCg" type="number" step="0.1"></label><label class="profile-field"><span>Baggage A max <b>LB</b></span><input id="bagAMax" type="number" step="1"></label><label class="profile-field"><span>Baggage B max <b>LB</b></span><input id="bagBMax" type="number" step="1"></label><label class="profile-field"><span>Baggage combined max <b>LB</b></span><input id="bagCombinedMax" type="number" step="1"></label><label class="profile-check-field"><input id="utilityNoRearPassengers" type="checkbox"><span>Utility: rear seats must be empty</span></label><label class="profile-check-field"><input id="utilityNoBaggage" type="checkbox"><span>Utility: baggage bay must be empty</span></label></div>
+          <div class="profile-actions no-print"><button class="outline-button" id="exportProfile">تنزيل ملف البيانات JSON <span>↓</span></button><label class="outline-button import-label">استيراد ملف بيانات <span>↑</span><input id="importProfile" type="file" accept=".json,application/json" hidden></label><button class="text-button danger-button" id="resetProfile">رجوع لملف C172S المرجعي</button></div>
+        </section>
+
+        <section class="sources-section" id="reference"><div class="source-title"><span class="section-kicker">SOURCE NOTES / 04</span><h2>عن البيانات المرجعية</h2><p>الأرقام المعبّأة مستمدة من نسخ دليل الطائرة. راجع المصادر الأصلية قبل استخدامها.</p></div><div class="source-cards"><a href="https://www.flykentucky.com/wp-content/uploads/2023/10/Cessna-172S-POH.pdf" target="_blank" rel="noopener noreferrer" class="source-card"><span class="source-no">01</span><span class="source-copy"><b>C172S POH · Revision 5</b><small>Cessna Model 172S · 19 July 2004 · Weight &amp; Balance, Section 6</small></span><span class="source-arrow">↗</span></a><a href="https://calaero.edu/wp-content/uploads/2023/05/Cessna_172SP_NavIII_POH_opt.pdf" target="_blank" rel="noopener noreferrer" class="source-card"><span class="source-no">02</span><span class="source-copy"><b>C172S NAV III · POH</b><small>MAC 58.80 in · LEMAC 25.90 in · serial-specific copy</small></span><span class="source-arrow">↗</span></a><a href="https://www.faa.gov/sites/faa.gov/files/2023-09/Weight_Balance_Handbook.pdf" target="_blank" rel="noopener noreferrer" class="source-card"><span class="source-no">03</span><span class="source-copy"><b>FAA Weight &amp; Balance Handbook</b><small>FAA-H-8083-1B · 2016 · general methods and fuel-weight variation</small></span><span class="source-arrow">↗</span></a></div><div class="source-caveat"><span>⚑</span><p>نسخ الـ POH المرتبطة هنا لا تغني عن الـ AFM/POH المعتمد والمحدّث الموجود في طائرتك. Empty Weight وArm يتغيران حسب الطائرة وتجهيزها. مرجع FAA يوضح أن manufacturer data لها الأولوية على الإرشادات العامة.</p></div></section>
+        <footer class="page-footer"><span>FLIGHT BALANCE <i>·</i> AHMED HAZEM</span><span>PLANNING AID ONLY <i>·</i> NOT FOR FLIGHT RELEASE</span></footer>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "ميزان الطيران | Flight Balance",
+  "short_name": "ميزان الطيران",
+  "description": "مخطط وزن واتزان للطائرات يعمل دون اتصال",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#081625",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
