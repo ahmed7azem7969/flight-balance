@@ -178,7 +178,23 @@ function buildSuggestions(tk, ld) {
   const utilityTakeoffLimit = cat === 'utility' ? Number(state.utilityMaxTakeoff || 2200) : Number(state.maxTakeoff || 2550);
   const tkOk = cgOk(tk, cat, utilityTakeoffLimit);
   const ldOk = cgOk(ld, cat, cat === 'utility' ? Number(state.utilityMaxLanding || 2200) : Number(state.maxLanding || 2550));
+  const dataProblems = [];
+  if (!Number.isFinite(Number(state.emptyWeight)) || Number(state.emptyWeight) <= 0) dataProblems.push('أدخل Empty Weight صحيحًا من تقرير الطائرة.');
+  if (!Number.isFinite(Number(state.emptyArm))) dataProblems.push('أدخل Empty Weight Arm من تقرير الطائرة.');
+  if (!Number.isFinite(Number(state.fuelDensity)) || Number(state.fuelDensity) <= 0) dataProblems.push('أدخل Fuel Density أكبر من صفر.');
+  if (!Number.isFinite(Number(state.fuelArm))) dataProblems.push('أدخل Fuel Arm من ملف الطائرة.');
+  if (Number(state.taxiBurn) < 0 || Number(state.tripBurn) < 0) dataProblems.push('Fuel Burn لا يمكن أن يكون سالبًا.');
+  if (state.loads.some((row) => !Number.isFinite(Number(row.weight)) || Number(row.weight) < 0 || !Number.isFinite(Number(row.arm)))) dataProblems.push('راجع أوزان وأذرع محطات الحمولة.');
+  if (dataProblems.length) {
+    title.textContent = 'البيانات غير مكتملة';
+    text.textContent = 'أكمل المدخلات الصحيحة قبل الاعتماد على الحساب.';
+    actions.innerHTML = dataProblems.map((item) => `<span class="suggestion-chip warn-chip">${safe(item)}</span>`).join('');
+    return;
+  }
+  const rampCap = cat === 'utility' ? Number(state.utilityMaxRamp || 2208) : Number(state.maxRamp || 2558);
+  const rampWeight = Number(state.emptyWeight || 0) + state.loads.reduce((sum, row) => sum + Math.max(0, Number(row.weight || 0)), 0);
   const problems = [];
+  if (rampWeight > rampCap) problems.push(`Ramp weight أعلى من الحد بـ ${fmt(rampWeight - rampCap, 1)} lb.`);
   const tkLimits = envelope(cat, tk.weight), ldLimits = envelope(cat, ld.weight);
   if (tk.weight > utilityTakeoffLimit) problems.push(`Takeoff أعلى من الحد بـ ${fmt(tk.weight - utilityTakeoffLimit, 1)} lb.`);
   if (tk.cg < tkLimits.forward) problems.push(`Takeoff أمامي عن Forward CG limit بـ ${fmt(tkLimits.forward - tk.cg, 2)} in.`);
@@ -193,23 +209,28 @@ function buildSuggestions(tk, ld) {
   const bagB = state.loads.find((row) => row.kind === 'bag-b');
   const bagSum = Number(bagA?.weight || 0) + Number(bagB?.weight || 0);
   const issues = [];
-  const rampCap = cat === 'utility' ? Number(state.utilityMaxRamp || 2208) : Number(state.maxRamp || 2558);
-  const rampWeight = Number(state.emptyWeight || 0) + state.loads.reduce((sum, row) => sum + Math.max(0, Number(row.weight || 0)), 0);
-  if (rampWeight > rampCap) issues.push(`Ramp weight أعلى من الحد بـ ${fmt(rampWeight - rampCap, 1)} lb.`);
-  if (fuelWeight > Number(state.fuelCapacity || 53) * Number(state.fuelDensity || 6)) issues.push('الوقود أعلى من السعة المرجعية. راجع نوع الخزان ودليل الطائرة.');
-  if (Number(bagA?.weight || 0) > Number(state.bagAMax || 120) || Number(bagB?.weight || 0) > Number(state.bagBMax || 50) || bagSum > Number(state.bagCombinedMax || 120)) issues.push('حمولة الأمتعة تتجاوز حد منطقة أو الإجمالي المرجعي.');
+  const fuelCapWeight = Number(state.fuelCapacity || 53) * Number(state.fuelDensity || 6);
+  if (fuelWeight > fuelCapWeight) issues.push(`خفّض الوقود بمقدار ${fmt(fuelWeight - fuelCapWeight, 1)} lb ليطابق السعة المرجعية.`);
+  const bagAExcess = Math.max(0, Number(bagA?.weight || 0) - Number(state.bagAMax || 120));
+  const bagBExcess = Math.max(0, Number(bagB?.weight || 0) - Number(state.bagBMax || 50));
+  const bagCombinedExcess = Math.max(0, bagSum - Number(state.bagCombinedMax || 120));
+  if (bagAExcess) issues.push(`خفّض أمتعة A بمقدار ${fmt(bagAExcess, 1)} lb.`);
+  if (bagBExcess) issues.push(`خفّض أمتعة B بمقدار ${fmt(bagBExcess, 1)} lb.`);
+  if (bagCombinedExcess) issues.push(`خفّض إجمالي الأمتعة بمقدار ${fmt(bagCombinedExcess, 1)} lb.`);
   const utilityLoadingIssues = [];
-  if (cat === 'utility' && state.utilityNoRearPassengers && Number(state.loads.find((r) => r.kind === 'seat-rear')?.weight || 0) > 0) utilityLoadingIssues.push('المقعد الخلفي غير خالٍ');
-  if (cat === 'utility' && state.utilityNoBaggage && bagSum > 0) utilityLoadingIssues.push('حجرة الأمتعة غير خالية');
+  const rearLoad = Number(state.loads.find((r) => r.kind === 'seat-rear')?.weight || 0);
+  if (cat === 'utility' && state.utilityNoRearPassengers && rearLoad > 0) utilityLoadingIssues.push(`أزل ${fmt(rearLoad, 1)} lb من المقعد الخلفي`);
+  if (cat === 'utility' && state.utilityNoBaggage && bagSum > 0) utilityLoadingIssues.push(`أزل ${fmt(bagSum, 1)} lb من الأمتعة`);
   if (utilityLoadingIssues.length) issues.push(`Utility: ${utilityLoadingIssues.join(' و')}.`);
-  if (fuelWeight < Number(state.taxiBurn || 0) + Number(state.tripBurn || 0)) issues.push('الوقود المدخل أقل من مجموع Taxi وTrip Burn. راجع خطة الوقود.');
+  const requiredFuelBurn = Number(state.taxiBurn || 0) + Number(state.tripBurn || 0);
+  if (fuelWeight < requiredFuelBurn) issues.push(`الوقود أقل من Taxi + Trip Burn بمقدار ${fmt(requiredFuelBurn - fuelWeight, 1)} lb.`);
   if (issues.length) {
     title.textContent = 'تحقّق من قيود التحميل';
     text.textContent = issues.join(' ');
     actions.innerHTML = issues.map((item) => `<span class="suggestion-chip warn-chip">${safe(item)}</span>`).join('');
     return;
   }
-  if (tkOk && ldOk) {
+  if (tkOk && ldOk && rampWeight <= rampCap) {
     title.textContent = 'الوزن والاتزان ضمن الحدود المرجعية';
     text.textContent = 'الحالتان محسوبتان ضمن حدود الفئة والملف الحالي. راجع بيانات طائرتك الفعلية والوقود المتاح قبل الاعتماد.';
     actions.innerHTML = '<span class="suggestion-chip success-chip"><i></i> TAKEOFF ضمن الحدود</span><span class="suggestion-chip success-chip"><i></i> LANDING ضمن الحدود</span>';
@@ -224,15 +245,22 @@ function buildSuggestions(tk, ld) {
     const changed = structuredClone(state);
     const target = changed.loads.find((r) => r.id === row.id);
     if (!target) continue;
-    const low = Math.max(0, rowWeight - 0.1), high = rowWeight;
-    let lo = low, hi = high, found = null;
+    let lo = 0, hi = rowWeight, found = null;
+    target.weight = 0;
+    const before = state; state = changed;
+    const minimumTakeoff = takeoff(), minimumLanding = landing();
+    const minimumRamp = Number(state.emptyWeight || 0) + state.loads.reduce((sum, load) => sum + Math.max(0, Number(load.weight || 0)), 0);
+    const minimumFeasible = minimumRamp <= rampCap && cgOk(minimumTakeoff, cat, cat === 'utility' ? Number(state.utilityMaxTakeoff || 2200) : Number(state.maxTakeoff || 2550)) && cgOk(minimumLanding, cat, landLimit);
+    state = before;
+    if (!minimumFeasible) continue;
     for (let i = 0; i < 28; i++) {
       const mid = (lo + hi) / 2;
       target.weight = mid;
-      const before = state; state = changed;
+      const originalState = state; state = changed;
       const a = takeoff(), b = landing();
-      state = before;
-      if (cgOk(a, cat, cat === 'utility' ? Number(state.utilityMaxTakeoff || 2200) : Number(state.maxTakeoff || 2550)) && cgOk(b, cat, landLimit)) { found = mid; lo = mid; } else hi = mid;
+      const candidateRamp = Number(state.emptyWeight || 0) + state.loads.reduce((sum, load) => sum + Math.max(0, Number(load.weight || 0)), 0);
+      state = originalState;
+      if (candidateRamp <= rampCap && cgOk(a, cat, cat === 'utility' ? Number(state.utilityMaxTakeoff || 2200) : Number(state.maxTakeoff || 2550)) && cgOk(b, cat, landLimit)) { found = mid; lo = mid; } else hi = mid;
     }
     if (found !== null && found < rowWeight - 0.2) picks.push({ row, remove: rowWeight - found });
   }
